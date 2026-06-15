@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Retro Game Hub - Konsol Jadul & Klasik</title>
+    <meta name="description" content="Jelajahi konsol game jadul legendaris (NES, Game Boy, Sega, PS1) dan mainkan game retro klasik langsung di browser Anda. Ramah mobile & PC.">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header>
+            <div class="logo-container">
+                <h1 class="logo" id="main-title">Retro Hub</h1>
+                <span class="subtitle">MUSEUM INTERAKTIF & PLAYGROUND GAME JADUL</span>
+            </div>
+            
+            <div class="controls-panel">
+                <button class="btn-control active" id="toggle-sound" title="Aktifkan/Matikan Suara">
+                    🔊 <span>MUTE SOUND</span>
+                </button>
+                <button class="btn-control active" id="toggle-crt" title="Toggle CRT Filter Efek Layar">
+                    📺 <span>CRT FILTER</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="app-grid">
+            
+            <!-- Left Side: Play Zone (Interactive Virtual Cabinet) -->
+            <section class="play-zone-container">
+                <div class="play-zone nes-theme crt-active" id="play-zone">
+                    
+                    <!-- Screen Monitor Frame -->
+                    <div class="screen-wrapper">
+                        <!-- Score & HUD -->
+                        <div class="screen-hud">
+                            <div class="hud-score">SCORE: <span id="score-value">00000</span></div>
+                            <div class="hud-logo">RETRO_SYS</div>
+                        </div>
+
+                        <!-- Main Canvas for Playable Games -->
+                        <canvas id="game-canvas"></canvas>
+
+                        <!-- CRT Filter Overlays -->
+                        <div class="crt-overlay"></div>
+
+                        <!-- Game Selector Menu Overlay -->
+                        <div class="menu-overlay" id="menu-overlay">
+                            <h2 class="menu-title">PILIH GAME CLASSIC</h2>
+                            <div class="menu-options">
+                                <button class="menu-btn" data-game="snake">
+                                    <span>Snake</span> 🐍
+                                </button>
+                                <button class="menu-btn" data-game="space">
+                                    <span>Invaders</span> 👾
+                                </button>
+                                <button class="menu-btn" data-game="stacker">
+                                    <span>Stacker</span> 🧱
+                                </button>
+                                <button class="menu-btn" data-game="pong">
+                                    <span>Pong</span> 🏓
+                                </button>
+                                <button class="menu-btn" data-game="flap">
+                                    <span>Wing</span> 🐦
+                                </button>
+                                <button class="menu-btn" data-game="breakout">
+                                    <span>Breakout</span> 🧱
+                                </button>
+                                <button class="menu-btn" data-game="asteroids">
+                                    <span>Asteroids</span> ☄️
+                                </button>
+                                <button class="menu-btn" data-game="maze">
+                                    <span>Pac-Boy</span> 🟡
+                                </button>
+                                <button class="menu-btn" data-game="climber">
+                                    <span>Climber</span> 🧗
+                                </button>
+                                <button class="menu-btn" data-game="racer">
+                                    <span>Racer</span> 🏎️
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Game Pause / Over Modals -->
+                        <div class="game-status-overlay" id="status-overlay" style="display: none;">
+                            <div class="game-status-text" id="status-text">GAME OVER</div>
+                            <div class="game-status-subtext" id="status-subtext">Tekan tombol A untuk lanjut</div>
+                        </div>
+                    </div>
+
+                    <!-- Virtual Controller Interface -->
+                    <div class="controller-container">
+                        
+                        <!-- Main Controls: Dpad & Actions -->
+                        <div class="controller-main">
+                            <!-- Retro D-Pad -->
+                            <div class="dpad" id="v-dpad">
+                                <div class="dpad-btn up" id="v-up">▲</div>
+                                <div class="dpad-btn left" id="v-left">◀</div>
+                                <div class="dpad-center"></div>
+                                <div class="dpad-btn right" id="v-right">▶</div>
+                                <div class="dpad-btn down" id="v-down">▼</div>
+                            </div>
+
+                            <!-- Action Buttons A & B -->
+                            <div class="action-buttons">
+                                <button class="btn-action btn-b" id="v-b">
+                                    B
+                                    <span>B / Keluar</span>
+                                </button>
+                                <button class="btn-action btn-a" id="v-a">
+                                    A
+                                    <span>A / Pilih</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- System Controls: Select & Start -->
+                        <div class="controller-system">
+                            <button class="btn-system btn-select" id="v-select">
+                                <span>SELECT (MENU)</span>
+                            </button>
+                            <button class="btn-system btn-start" id="v-start">
+                                <span>START (JEDA)</span>
+                            </button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Museum Panel & Console Info Card -->
+            <section class="museum-panel">
+                
+                <!-- Console tabs navigator -->
+                <div>
+                    <h3 class="console-selector-title">PILIH KONSOL MUSEUM</h3>
+                    <div class="console-tabs">
+                        <div class="console-tab active" data-console="nes">
+                            <div class="console-icon">🎮</div>
+                            <span class="console-tab-name">NES</span>
+                        </div>
+                        <div class="console-tab" data-console="gameboy">
+                            <div class="console-icon">📟</div>
+                            <span class="console-tab-name">Game Boy</span>
+                        </div>
+                        <div class="console-tab" data-console="sega">
+                            <div class="console-icon">🕹️</div>
+                            <span class="console-tab-name">Sega</span>
+                        </div>
+                        <div class="console-tab" data-console="ps1">
+                            <div class="console-icon">💿</div>
+                            <span class="console-tab-name">PlayStation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Card Display -->
+                <div class="info-card">
+                    <div class="info-header">
+                        <h2 class="info-title" id="info-title">Nintendo Entertainment System</h2>
+                        <span class="info-year" id="info-year">1983</span>
+                    </div>
+                    
+                    <p class="info-description" id="info-desc">
+                        Loading deskripsi konsol...
+                    </p>
+
+                    <!-- Tech specs subgrid -->
+                    <h4 class="specs-title">Spesifikasi Teknis</h4>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <span class="spec-label">Prosesor (CPU)</span>
+                            <span class="spec-val" id="spec-cpu">-</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Grafis</span>
+                            <span class="spec-val" id="spec-gfx">-</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Memori (RAM)</span>
+                            <span class="spec-val" id="spec-ram">-</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Audio Synth</span>
+                            <span class="spec-val" id="spec-snd">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Top 3 Iconic Games -->
+                    <h4 class="games-title">Game Legendaris Paling Populer</h4>
+                    <div class="games-list" id="games-list">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Keyboard Bindings Panel Guide (Desktop users) -->
+                <div class="guide-card">
+                    <h4 class="guide-title">PANDUAN KONTROL DESKTOP (PC)</h4>
+                    <div class="guide-keys">
+                        <div class="key-binding">
+                            <kbd>▲</kbd> <kbd>▼</kbd> <kbd>◀</kbd> <kbd>▶</kbd> atau <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+                            <span>: Arah Gerak / Gerak Raket</span>
+                        </div>
+                        <div class="key-binding">
+                            <kbd>X</kbd> atau <kbd>Space</kbd>
+                            <span>: Tombol A (Rotasi / Tembak / Lompat)</span>
+                        </div>
+                        <div class="key-binding">
+                            <kbd>Z</kbd>
+                            <span>: Tombol B (Keluar Game)</span>
+                        </div>
+                        <div class="key-binding">
+                            <kbd>Enter</kbd>
+                            <span>: START (Jeda Game / Mulai)</span>
+                        </div>
+                        <div class="key-binding">
+                            <kbd>Escape</kbd> atau <kbd>C</kbd>
+                            <span>: SELECT (Keluar ke Menu)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Footer Section -->
+        <footer>
+            <div class="footer-copyright">
+                © 2026 Retro Game Hub. Hak Cipta Dilindungi.
+            </div>
+            <div>
+                Dibuat oleh <a href="https://adibrijal.my.id" target="_blank" class="footer-link">Adib Rijalun</a> dengan penuh nostalgia 👾
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="games.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

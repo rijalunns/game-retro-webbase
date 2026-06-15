@@ -1,0 +1,1140 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=Outfit:wght@300;400;600;800&display=swap');
+
+/* --- Theme Variables --- */
+:root {
+    --font-pixel: 'Press Start 2P', monospace;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-sans: 'Outfit', sans-serif;
+
+    /* Base theme colors (Default Cyberpunk/Arcade) */
+    --bg-main: #0b0c10;
+    --bg-card: #1f2833;
+    --text-primary: #ffffff;
+    --text-secondary: #c5a1ff;
+    --text-muted: #8b9bb4;
+    --accent: #00ffcc;
+    --accent-glow: rgba(0, 255, 204, 0.4);
+    --border-color: #334e68;
+    
+    /* Console Themes */
+    --nes-primary: #ff0055;
+    --nes-bg: #d3d3d3;
+    --nes-accent: #58585a;
+    
+    --gb-primary: #306230;
+    --gb-bg: #8bac0f;
+    --gb-dark: #0f380f;
+    
+    --sega-primary: #0066cc;
+    --sega-bg: #111111;
+    --sega-accent: #e50914;
+
+    --ps1-primary: #f3c200;
+    --ps1-bg: #e2e2e2;
+    --ps1-accent: #0070d2;
+
+    --transition-speed: 0.3s;
+}
+
+/* --- Base Resets & Typography --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(13, 17, 23, 0.9) 0, transparent 50%),
+        radial-gradient(at 50% 0%, rgba(0, 255, 204, 0.15) 0, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(197, 161, 255, 0.1) 0, transparent 50%);
+    background-attachment: fixed;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+    background: #334e68;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* --- Container & Layout --- */
+.container {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+/* --- Header Section --- */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.logo-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    font-family: var(--font-pixel);
+    font-size: 1.8rem;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    text-shadow: 
+        3px 3px 0px var(--nes-primary),
+        -3px -3px 0px var(--sega-primary);
+    animation: neon-glow 2s infinite alternate;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-top: 0.5rem;
+    letter-spacing: 1px;
+}
+
+.controls-panel {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-control {
+    background: rgba(30, 41, 59, 0.7);
+    border: 2px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all var(--transition-speed) ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.btn-control:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+    transform: translateY(-2px);
+}
+
+.btn-control.active {
+    background: var(--accent);
+    color: var(--bg-main);
+    border-color: var(--accent);
+    font-weight: bold;
+}
+
+/* --- App Content Grid --- */
+.app-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (max-width: 1024px) {
+    .app-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Play Zone (Emulator Visual Case) --- */
+.play-zone {
+    background: #1a1e24;
+    border-radius: 16px;
+    padding: 2rem;
+    border: 3px solid #2d3748;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Cabinet Theme Modifications */
+.play-zone.nes-theme {
+    background: var(--nes-bg);
+    border-color: #a0a0a0;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), inset 0 0 15px rgba(255,255,255,0.6);
+}
+.play-zone.nes-theme::before {
+    content: "NINTENDO ENTERTAINMENT SYSTEM";
+    position: absolute;
+    top: 5px;
+    left: 20px;
+    font-family: var(--font-pixel);
+    font-size: 0.55rem;
+    color: var(--nes-primary);
+    letter-spacing: 1px;
+}
+
+.play-zone.gameboy-theme {
+    background: #c2c9a9;
+    border-color: #8f9677;
+    border-radius: 12px 12px 60px 12px;
+}
+.play-zone.gameboy-theme::before {
+    content: "GAME BOY Color";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: #3b3c3f;
+    letter-spacing: 1px;
+}
+
+.play-zone.sega-theme {
+    background: var(--sega-bg);
+    border-color: #333333;
+    background-image: radial-gradient(circle, #222222 20%, transparent 20%);
+    background-size: 10px 10px;
+}
+.play-zone.sega-theme::before {
+    content: "16-BIT HIGH DEFINITION GRAPHICS";
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-pixel);
+    font-size: 0.45rem;
+    color: #e50914;
+    letter-spacing: 2px;
+}
+
+.play-zone.ps1-theme {
+    background: var(--ps1-bg);
+    border-color: #cccccc;
+    border-radius: 24px;
+}
+.play-zone.ps1-theme::before {
+    content: "Sony PlayStation";
+    position: absolute;
+    top: 5px;
+    left: 20px;
+    font-family: var(--font-sans);
+    font-weight: bold;
+    font-size: 0.75rem;
+    color: #555555;
+}
+
+/* --- Canvas Monitor Screen --- */
+.screen-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #000;
+    border-radius: 10px;
+    border: 8px solid #0f172a;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0,0,0,1);
+}
+
+/* Screen Wrapper Adjustments based on Themes */
+.nes-theme .screen-wrapper {
+    border-color: #333333;
+}
+.gameboy-theme .screen-wrapper {
+    border-color: #7b8a75;
+    border-radius: 4px;
+    background: var(--gb-bg);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.15);
+}
+.sega-theme .screen-wrapper {
+    border-color: #1a1a1a;
+}
+.ps1-theme .screen-wrapper {
+    border-color: #333;
+    border-radius: 6px;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+/* CRT Visual Shader Simulator */
+.crt-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity var(--transition-speed) ease;
+}
+
+/* CRT Scanline Effect */
+.crt-active .crt-overlay {
+    opacity: 1;
+    background: 
+        radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.45) 150%),
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 100%, 100% 4px;
+    animation: screen-flicker 0.15s infinite;
+}
+
+/* CRT Screen Bend Bezel Light */
+.crt-active .crt-overlay::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0.08) 50%, rgba(0, 0, 0, 0.12) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.04));
+    z-index: 11;
+    background-size: 100% 3px, 6px 100%;
+    pointer-events: none;
+}
+
+/* HUD details on the screen overlay */
+.screen-hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-pixel);
+    font-size: 0.65rem;
+    color: var(--accent);
+    pointer-events: none;
+    z-index: 5;
+    text-shadow: 0 0 3px rgba(0, 255, 204, 0.6);
+}
+
+.gameboy-theme .screen-hud {
+    color: var(--gb-dark);
+    text-shadow: none;
+}
+
+/* Game Selection Menu Overlay on Canvas */
+.menu-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 8;
+    color: var(--text-primary);
+    font-family: var(--font-pixel);
+    padding: 1rem 1.5rem;
+    text-align: center;
+}
+
+.gameboy-theme .menu-overlay {
+    background: rgba(139, 172, 15, 0.95);
+    color: var(--gb-dark);
+}
+
+.menu-title {
+    font-size: 0.95rem;
+    margin-bottom: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.gameboy-theme .menu-title {
+    color: var(--gb-dark);
+}
+
+.menu-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 320px;
+}
+
+.menu-btn {
+    background: transparent;
+    border: 2px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.5rem 0.8rem;
+    font-family: var(--font-pixel);
+    font-size: 0.65rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.menu-btn::before {
+    content: ">";
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.menu-btn:hover {
+    background: var(--accent);
+    color: var(--bg-main);
+    border-color: var(--accent);
+    padding-left: 1.5rem;
+}
+
+.menu-btn:hover::before {
+    opacity: 1;
+}
+
+.gameboy-theme .menu-btn {
+    border-color: var(--gb-dark);
+    color: var(--gb-dark);
+}
+
+.gameboy-theme .menu-btn:hover {
+    background: var(--gb-dark);
+    color: var(--gb-bg);
+    border-color: var(--gb-dark);
+}
+
+/* Pause and Game Over Modals */
+.game-status-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-pixel);
+    color: #fff;
+}
+.gameboy-theme .game-status-overlay {
+    background: rgba(139, 172, 15, 0.9);
+    color: var(--gb-dark);
+}
+
+.game-status-text {
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    animation: pulse 1s infinite alternate;
+}
+
+.game-status-subtext {
+    font-size: 0.65rem;
+    opacity: 0.8;
+}
+
+/* --- Virtual Controllers --- */
+.controller-container {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    user-select: none;
+}
+
+/* Main row containing D-Pad and Action keys */
+.controller-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+/* Utility bar (Select/Start buttons) */
+.controller-system {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+}
+
+/* Retro D-Pad CSS */
+.dpad {
+    position: relative;
+    width: 110px;
+    height: 110px;
+}
+
+.dpad-btn {
+    position: absolute;
+    background: #222;
+    border: 1px solid #111;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    box-shadow: 0 4px 0px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #444;
+    font-size: 0.8rem;
+    transition: background 0.1s;
+}
+
+.dpad-btn:active, .dpad-btn.active {
+    background: #111;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0px rgba(0,0,0,0.5);
+}
+
+.dpad-btn.up {
+    top: 0;
+    left: 37px;
+    border-radius: 4px 4px 0 0;
+}
+.dpad-btn.left {
+    top: 37px;
+    left: 0;
+    border-radius: 4px 0 0 4px;
+}
+.dpad-btn.right {
+    top: 37px;
+    right: 0;
+    border-radius: 0 4px 4px 0;
+}
+.dpad-btn.down {
+    bottom: 0;
+    left: 37px;
+    border-radius: 0 0 4px 4px;
+}
+.dpad-center {
+    position: absolute;
+    top: 37px;
+    left: 37px;
+    width: 36px;
+    height: 36px;
+    background: #222;
+    border: 1px solid #111;
+    z-index: 2;
+}
+
+/* Dpad layout changes for Nintendo NES Theme */
+.nes-theme .dpad-btn {
+    background: #000;
+    border-color: #333;
+}
+.nes-theme .dpad-center {
+    background: #000;
+    border-color: #333;
+}
+/* Dpad Gameboy Theme */
+.gameboy-theme .dpad-btn {
+    background: #2f2f30;
+    border-color: #1e1e1f;
+}
+.gameboy-theme .dpad-center {
+    background: #2f2f30;
+    border-color: #1e1e1f;
+}
+
+/* Sega Genesis Dpad (Circular layout) */
+.sega-theme .dpad {
+    background: #151515;
+    border-radius: 50%;
+    border: 4px solid #282828;
+}
+
+/* Action Buttons (A / B / etc.) */
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.btn-action {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 3px solid var(--border-color);
+    color: var(--text-primary);
+    font-family: var(--font-pixel);
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 5px 0px rgba(0,0,0,0.5);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.btn-action:active, .btn-action.active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0px rgba(0,0,0,0.5);
+}
+
+.btn-action span {
+    position: absolute;
+    bottom: -20px;
+    font-size: 0.55rem;
+    color: var(--text-muted);
+}
+
+/* Action Button styling modifications */
+.nes-theme .btn-action {
+    background: var(--nes-primary);
+    border-color: #9c0033;
+    color: #fff;
+    width: 48px;
+    height: 48px;
+}
+.nes-theme .btn-action span {
+    color: #000;
+    font-weight: bold;
+}
+
+.gameboy-theme .btn-action {
+    background: #a81e50; /* classic maroon red of Game Boy buttons */
+    border-color: #721235;
+    color: #e2e2e2;
+    transform: rotate(-25deg); /* slanted layout style */
+}
+.gameboy-theme .action-buttons {
+    transform: rotate(25deg) translateY(-10px);
+}
+.gameboy-theme .btn-action span {
+    color: #3b3c3f;
+    font-style: italic;
+    font-weight: bold;
+    transform: rotate(-25deg);
+}
+
+.sega-theme .btn-action {
+    background: #222;
+    border-color: #444;
+}
+.sega-theme .btn-action.btn-a {
+    background: #ff0055;
+    border-color: #b3003b;
+}
+.sega-theme .btn-action.btn-b {
+    background: #00ffcc;
+    border-color: #00b38f;
+    color: #000;
+}
+
+.ps1-theme .btn-action {
+    background: #ddd;
+    border-color: #bbb;
+    color: #333;
+    font-size: 0.9rem;
+}
+.ps1-theme .btn-action.btn-y {
+    color: #00b0ff; /* blue cross */
+}
+.ps1-theme .btn-action.btn-x {
+    color: #ff5252; /* red circle */
+}
+
+/* System Buttons (Select, Start) */
+.btn-system {
+    width: 65px;
+    height: 18px;
+    border-radius: 10px;
+    background: #334e68;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 3px 0px rgba(0,0,0,0.5);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.btn-system:active, .btn-system.active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0px rgba(0,0,0,0.5);
+}
+
+.btn-system span {
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-pixel);
+    font-size: 0.45rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.nes-theme .btn-system, .gameboy-theme .btn-system {
+    background: #808080;
+    border-radius: 4px;
+    transform: rotate(-15deg);
+    width: 55px;
+}
+.gameboy-theme .btn-system span {
+    color: #3b3c3f;
+}
+.nes-theme .btn-system span {
+    color: #58585a;
+    font-weight: bold;
+}
+
+.sega-theme .btn-system.btn-start {
+    background: #e50914;
+    width: 45px;
+    height: 20px;
+    border-radius: 10px;
+}
+.sega-theme .btn-system.btn-start span {
+    color: #fff;
+}
+.sega-theme .btn-system.btn-select {
+    display: none; /* Sega genesis has only Start button generally */
+}
+
+.ps1-theme .btn-system {
+    background: #b2b2b2;
+    border-radius: 2px;
+    width: 60px;
+}
+
+/* --- Console Museum (Right Column) --- */
+.museum-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Console Selector Grid */
+.console-selector-title {
+    font-family: var(--font-pixel);
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+}
+
+.console-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+    .console-tabs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.console-tab {
+    background: rgba(30, 41, 59, 0.5);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.8rem 0.5rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all var(--transition-speed) ease;
+}
+
+.console-tab img, .console-tab .console-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 6px;
+    transition: transform var(--transition-speed);
+}
+
+.console-tab-name {
+    font-family: var(--font-pixel);
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.console-tab:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+}
+
+.console-tab:hover .console-icon {
+    transform: scale(1.1);
+}
+
+/* Active console-tab classes */
+.console-tab.active {
+    border-width: 3px;
+    box-shadow: 0 0 15px rgba(255,255,255,0.1);
+}
+
+.console-tab.active[data-console="nes"] {
+    border-color: var(--nes-primary);
+    background: rgba(255, 0, 85, 0.1);
+}
+.console-tab.active[data-console="nes"] .console-tab-name {
+    color: var(--nes-primary);
+}
+
+.console-tab.active[data-console="gameboy"] {
+    border-color: var(--gb-primary);
+    background: rgba(48, 98, 48, 0.15);
+}
+.console-tab.active[data-console="gameboy"] .console-tab-name {
+    color: var(--gb-primary);
+}
+
+.console-tab.active[data-console="sega"] {
+    border-color: var(--sega-primary);
+    background: rgba(0, 102, 204, 0.15);
+}
+.console-tab.active[data-console="sega"] .console-tab-name {
+    color: var(--sega-primary);
+}
+
+.console-tab.active[data-console="ps1"] {
+    border-color: var(--ps1-primary);
+    background: rgba(243, 194, 0, 0.15);
+}
+.console-tab.active[data-console="ps1"] .console-tab-name {
+    color: var(--ps1-primary);
+}
+
+/* --- Console Info Display Card --- */
+.info-card {
+    background: rgba(30, 41, 59, 0.4);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+
+.info-title {
+    font-family: var(--font-pixel);
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.info-year {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    color: var(--accent);
+    background: rgba(0, 255, 204, 0.1);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+}
+
+.info-description {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    opacity: 0.9;
+    margin-bottom: 1.5rem;
+}
+
+/* Tech Specs Subgrid */
+.specs-title {
+    font-family: var(--font-pixel);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.8rem;
+    text-transform: uppercase;
+}
+
+.specs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 480px) {
+    .specs-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.spec-item {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 6px;
+    padding: 0.6rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.spec-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.spec-val {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    margin-top: 0.2rem;
+}
+
+/* Legendary Games List */
+.games-title {
+    font-family: var(--font-pixel);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.8rem;
+    text-transform: uppercase;
+}
+
+.games-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.game-item {
+    display: flex;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.3);
+    border-radius: 8px;
+    padding: 0.8rem;
+    border: 1px solid transparent;
+    transition: all var(--transition-speed);
+}
+
+.game-item:hover {
+    background: rgba(15, 23, 42, 0.6);
+    border-color: var(--border-color);
+}
+
+.game-number {
+    font-family: var(--font-pixel);
+    font-size: 0.65rem;
+    color: var(--accent);
+    margin-right: 1rem;
+    width: 20px;
+}
+
+.game-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.game-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.game-genre {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+}
+
+/* --- Keyboard Guide Panel --- */
+.guide-card {
+    background: rgba(30, 41, 59, 0.2);
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1.5rem;
+}
+
+.guide-title {
+    font-family: var(--font-pixel);
+    font-size: 0.6rem;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+    text-transform: uppercase;
+}
+
+.guide-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.8rem;
+}
+
+.key-binding {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+kbd {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+    font-family: var(--font-mono);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5);
+    color: var(--accent);
+}
+
+/* --- Footer --- */
+footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.footer-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all var(--transition-speed);
+    position: relative;
+}
+
+.footer-link::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -2px;
+    left: 0;
+    background: var(--accent);
+    transition: width var(--transition-speed);
+}
+
+.footer-link:hover {
+    color: #fff;
+    text-shadow: 0 0 8px var(--accent-glow);
+}
+
+.footer-link:hover::after {
+    width: 100%;
+}
+
+.footer-copyright {
+    font-family: var(--font-mono);
+    letter-spacing: 0.5px;
+    margin-top: 0.5rem;
+}
+
+/* --- Animations --- */
+@keyframes neon-glow {
+    from {
+        text-shadow: 
+            2px 2px 0px var(--nes-primary),
+            -2px -2px 0px var(--sega-primary);
+    }
+    to {
+        text-shadow: 
+            3px 3px 10px var(--accent-glow),
+            -3px -3px 10px rgba(197, 161, 255, 0.4),
+            2px 2px 0px var(--nes-primary),
+            -2px -2px 0px var(--sega-primary);
+    }
+}
+
+@keyframes screen-flicker {
+    0% { opacity: 0.98; }
+    50% { opacity: 1; }
+    100% { opacity: 0.99; }
+}
+
+@keyframes pulse {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+}
+
+/* Responsive Hide elements based on platform */
+@media (hover: hover) {
+    /* Desktop controls helper (only show on mouse-enabled platforms or keep it neat) */
+}
+
+@media (max-width: 768px) {
+    .btn-control span {
+        display: none; /* Hide button text on mobile to save space */
+    }
+    .logo {
+        font-size: 1.4rem;
+    }
+    .play-zone {
+        padding: 1rem 0.8rem;
+    }
+    .screen-wrapper {
+        border-width: 4px;
+    }
+    .controller-main {
+        gap: 0.5rem;
+    }
+    .dpad {
+        width: 100px;
+        height: 100px;
+    }
+    .dpad-btn {
+        width: 32px;
+        height: 32px;
+    }
+    .dpad-btn.up { left: 34px; }
+    .dpad-btn.down { left: 34px; }
+    .dpad-btn.left { top: 34px; }
+    .dpad-btn.right { top: 34px; }
+    .dpad-center {
+        width: 32px;
+        height: 32px;
+        top: 34px;
+        left: 34px;
+    }
+    .btn-action {
+        width: 44px;
+        height: 44px;
+    }
+    .btn-system {
+        width: 50px;
+        height: 16px;
+    }
+}
