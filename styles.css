@@ -1108,6 +1108,89 @@ footer {
     to { opacity: 1; }
 }
 
+/* --- Fullscreen Mode Styling --- */
+.play-zone:fullscreen {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 1.5rem !important;
+    box-shadow: none !important;
+}
+
+.play-zone:fullscreen .screen-wrapper {
+    width: 100% !important;
+    max-width: 600px !important;
+    max-height: 60vh !important;
+    aspect-ratio: 4 / 3 !important;
+    margin: 0 auto !important;
+}
+
+.play-zone:fullscreen .controller-container {
+    width: 100% !important;
+    max-width: 450px !important;
+    margin-top: 1.5rem !important;
+}
+
+/* Safari fullscreen support */
+.play-zone:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 1.5rem !important;
+    box-shadow: none !important;
+}
+
+.play-zone:-webkit-full-screen .screen-wrapper {
+    width: 100% !important;
+    max-width: 600px !important;
+    max-height: 60vh !important;
+    aspect-ratio: 4 / 3 !important;
+    margin: 0 auto !important;
+}
+
+.play-zone:-webkit-full-screen .controller-container {
+    width: 100% !important;
+    max-width: 450px !important;
+    margin-top: 1.5rem !important;
+}
+
+/* Specific overrides for mobile portrait inside fullscreen */
+@media (max-width: 768px) {
+    .play-zone:fullscreen {
+        padding: 0.5rem !important;
+    }
+    .play-zone:fullscreen .screen-wrapper {
+        max-height: 50vh !important;
+    }
+    .play-zone:fullscreen .controller-container {
+        margin-top: 0.8rem !important;
+    }
+    
+    .play-zone:-webkit-full-screen {
+        padding: 0.5rem !important;
+    }
+    .play-zone:-webkit-full-screen .screen-wrapper {
+        max-height: 50vh !important;
+    }
+    .play-zone:-webkit-full-screen .controller-container {
+        margin-top: 0.8rem !important;
+    }
+}
+
 /* Responsive Hide elements based on platform */
 @media (hover: hover) {
     /* Desktop controls helper (only show on mouse-enabled platforms or keep it neat) */

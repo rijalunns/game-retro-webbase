@@ -12,10 +12,10 @@ class RetroGameEngine {
         this.canvas.width = this.width;
         this.canvas.height = this.height;
 
-        this.activeGame = null; // 'snake', 'space', 'stacker', 'pong', 'flap', 'breakout', 'asteroids', 'maze', 'climber', 'racer'
+        this.activeGame = null; // 'snake', 'space', 'stacker', 'pong', 'flap', 'breakout', 'asteroids', 'maze', 'climber', 'racer', 'frog', 'copter'
         this.state = 'menu'; // 'menu', 'playing', 'paused', 'gameover'
         this.score = 0;
-        this.highScores = { snake: 0, space: 0, stacker: 0, pong: 0, flap: 0, breakout: 0, asteroids: 0, maze: 0, climber: 0, racer: 0 };
+        this.highScores = { snake: 0, space: 0, stacker: 0, pong: 0, flap: 0, breakout: 0, asteroids: 0, maze: 0, climber: 0, racer: 0, frog: 0, copter: 0 };
         this.theme = 'nes'; // nes, gameboy, sega, ps1
 
         // Keyboard & on-screen button states
@@ -138,6 +138,10 @@ class RetroGameEngine {
             this.initClimber();
         } else if (this.activeGame === 'racer') {
             this.initRacer();
+        } else if (this.activeGame === 'frog') {
+            this.initFrog();
+        } else if (this.activeGame === 'copter') {
+            this.initCopter();
         }
 
         this.lastTime = performance.now();
@@ -188,7 +192,7 @@ class RetroGameEngine {
                 this.update();
                 this.render();
                 
-                // Keep track of previous inputs to detect triggers
+                // Keep track of previous inputs to find edge triggers
                 this.prevInputs = { ...this.inputs };
             }
         };
@@ -1852,6 +1856,427 @@ class RetroGameEngine {
     }
 
     /* =========================================================================
+       GAME 11: PIXEL FROG (FROGGER CLONE)
+       ========================================================================= */
+    initFrog() {
+        const startY = 265;
+        this.frogGame = {
+            player: {
+                x: this.width / 2 - 8,
+                y: startY,
+                w: 16,
+                h: 16
+            },
+            cars: [
+                // Lane 1 (Left)
+                { x: 100, y: 220, speed: -1.8, w: 25, h: 12, color: this.colors.enemy },
+                { x: 260, y: 220, speed: -1.8, w: 25, h: 12, color: this.colors.enemy },
+                // Lane 2 (Right)
+                { x: 50, y: 180, speed: 1.5, w: 32, h: 12, color: this.colors.accent2 },
+                { x: 220, y: 180, speed: 1.5, w: 32, h: 12, color: this.colors.accent2 },
+                // Lane 3 (Left)
+                { x: 120, y: 140, speed: -2.2, w: 24, h: 12, color: this.colors.enemy }
+            ],
+            logs: [
+                // Lane 4 (Right)
+                { x: 40, y: 90, speed: 1.2, w: 65, h: 16 },
+                { x: 200, y: 90, speed: 1.2, w: 65, h: 16 },
+                // Lane 5 (Left)
+                { x: 100, y: 55, speed: -1.4, w: 55, h: 16 },
+                { x: 260, y: 55, speed: -1.4, w: 55, h: 16 }
+            ],
+            safetyDocks: [
+                { x: 60, y: 20, active: false, size: 20 },
+                { x: 190, y: 20, active: false, size: 20 },
+                { x: 320, y: 20, active: false, size: 20 }
+            ],
+            step: 20,
+            startY: startY
+        };
+    }
+
+    updateFrog() {
+        if (this.state === 'gameover') {
+            if (this.isJustPressed('start') || this.isJustPressed('a')) {
+                this.start('frog');
+            }
+            return;
+        }
+        if (this.state === 'paused') return;
+
+        const fg = this.frogGame;
+        const p = fg.player;
+
+        // Discrete movements based on button hits
+        if (this.isJustPressed('left')) {
+            p.x -= fg.step;
+            this.audio.playBeep(450, 0.04, 'triangle');
+        } else if (this.isJustPressed('right')) {
+            p.x += fg.step;
+            this.audio.playBeep(450, 0.04, 'triangle');
+        } else if (this.isJustPressed('up')) {
+            p.y -= fg.step;
+            this.audio.playBeep(500, 0.04, 'triangle');
+        } else if (this.isJustPressed('down')) {
+            p.y += fg.step;
+            this.audio.playBeep(400, 0.04, 'triangle');
+        }
+
+        // Clamp screen boundaries
+        if (p.x < 10) p.x = 10;
+        if (p.x > this.width - p.w - 10) p.x = this.width - p.w - 10;
+        if (p.y > fg.startY) p.y = fg.startY;
+
+        // Move Cars
+        fg.cars.forEach(car => {
+            car.x += car.speed;
+            
+            // Loop screen wrap
+            if (car.speed < 0 && car.x < -car.w) car.x = this.width;
+            if (car.speed > 0 && car.x > this.width) car.x = -car.w;
+
+            // Frog vs Car Collision Check
+            if (p.x < car.x + car.w && p.x + p.w > car.x && p.y < car.y + car.h && p.y + p.h > car.y) {
+                this.audio.playExplode();
+                this.triggerGameOver();
+            }
+        });
+
+        // Move Logs
+        fg.logs.forEach(log => {
+            log.x += log.speed;
+            if (log.speed < 0 && log.x < -log.w) log.x = this.width;
+            if (log.speed > 0 && log.x > this.width) log.x = -log.w;
+        });
+
+        // River area rules (between y = 50 and y = 110)
+        if (p.y < 120 && p.y > 45) {
+            let onLog = false;
+            fg.logs.forEach(log => {
+                if (p.x + p.w / 2 > log.x && p.x + p.w / 2 < log.x + log.w &&
+                    p.y + p.h / 2 > log.y && p.y + p.h / 2 < log.y + log.h) {
+                    onLog = true;
+                    p.x += log.speed; // carry frog along with log speed
+                }
+            });
+
+            if (!onLog) {
+                this.audio.playExplode(); // drown sound
+                this.triggerGameOver();
+                return;
+            }
+        }
+
+        // Reaching Docks
+        if (p.y <= 30) {
+            let landed = false;
+            fg.safetyDocks.forEach(dock => {
+                // Check if close to dock X
+                if (Math.abs((p.x + p.w/2) - (dock.x + dock.size/2)) < 25) {
+                    if (!dock.active) {
+                        dock.active = true;
+                        landed = true;
+                        this.score += 100;
+                        this.onScoreChange(this.score);
+                        this.audio.playCoin();
+                        p.x = this.width / 2 - 8;
+                        p.y = fg.startY;
+                    }
+                }
+            });
+
+            if (!landed) {
+                // Missed dock or hit active dock
+                this.audio.playExplode();
+                this.triggerGameOver();
+                return;
+            }
+
+            // Check Win Condition (all docks filled)
+            const activeCount = fg.safetyDocks.filter(d => d.active).length;
+            if (activeCount === fg.safetyDocks.length) {
+                this.audio.playWin();
+                this.score += 200;
+                this.onScoreChange(this.score);
+                // Reset docks and speed up cars
+                fg.safetyDocks.forEach(d => d.active = false);
+                fg.cars.forEach(c => c.speed *= 1.2);
+            }
+        }
+    }
+
+    renderFrog() {
+        this.ctx.fillStyle = this.colors.bg;
+        this.ctx.fillRect(0, 0, this.width, this.height);
+
+        const fg = this.frogGame;
+
+        // Draw River blue background
+        this.ctx.fillStyle = this.theme === 'gameboy' ? '#306230' : '#002244';
+        this.ctx.fillRect(0, 45, this.width, 70);
+
+        // Draw Safety banks (Top, Middle divider, Bottom start)
+        this.ctx.fillStyle = this.theme === 'gameboy' ? '#8bac0f' : '#2e7d32';
+        this.ctx.fillRect(0, 245, this.width, 55); // Bottom
+        this.ctx.fillRect(0, 120, this.width, 20); // Divider
+
+        // Draw top bank & docks spaces
+        this.ctx.fillStyle = this.theme === 'gameboy' ? '#306230' : '#1b5e20';
+        this.ctx.fillRect(0, 0, this.width, 45);
+
+        // Draw Safety Docks
+        fg.safetyDocks.forEach(dock => {
+            this.ctx.fillStyle = dock.active ? this.colors.player : '#000000';
+            if (this.theme === 'gameboy') this.ctx.fillStyle = dock.active ? '#0f380f' : '#8bac0f';
+            
+            this.ctx.fillRect(dock.x, dock.y, dock.size, dock.size);
+            this.ctx.strokeStyle = this.colors.accent;
+            this.ctx.lineWidth = 1;
+            this.ctx.strokeRect(dock.x, dock.y, dock.size, dock.size);
+        });
+
+        // Draw Logs
+        this.ctx.fillStyle = this.theme === 'gameboy' ? '#0f380f' : '#8d6e63';
+        fg.logs.forEach(log => {
+            this.ctx.fillRect(log.x, log.y, log.w, log.h);
+        });
+
+        // Draw Cars
+        fg.cars.forEach(car => {
+            this.ctx.fillStyle = car.color;
+            this.ctx.fillRect(car.x, car.y, car.w, car.h);
+            // tires
+            this.ctx.fillStyle = '#000000';
+            this.ctx.fillRect(car.x + 3, car.y - 1, 4, 1);
+            this.ctx.fillRect(car.x + car.w - 7, car.y - 1, 4, 1);
+            this.ctx.fillRect(car.x + 3, car.y + car.h, 4, 1);
+            this.ctx.fillRect(car.x + car.w - 7, car.y + car.h, 4, 1);
+        });
+
+        // Draw Frog Player (Green block)
+        this.ctx.fillStyle = this.colors.player;
+        if (this.theme === 'gameboy') this.ctx.fillStyle = '#0f380f';
+        this.ctx.fillRect(fg.player.x, fg.player.y, fg.player.w, fg.player.h);
+
+        // Eyes
+        this.ctx.fillStyle = '#ffffff';
+        this.ctx.fillRect(fg.player.x + 2, fg.player.y + 2, 2, 2);
+        this.ctx.fillRect(fg.player.x + fg.player.w - 4, fg.player.y + 2, 2, 2);
+
+        // Frame Border
+        this.ctx.strokeStyle = this.colors.accent;
+        this.ctx.lineWidth = 4;
+        this.ctx.strokeRect(0, 0, this.width, this.height);
+    }
+
+    /* =========================================================================
+       GAME 12: COPTER ESCAPE (HELI CAVE)
+       ========================================================================= */
+    initCopter() {
+        this.copterGame = {
+            copter: {
+                x: 80,
+                y: 150,
+                radius: 7,
+                vy: 0,
+                gravity: 0.22,
+                lift: -4.5
+            },
+            cavern: [],
+            cavernWidth: 10,
+            cavernSpeed: 2.2,
+            obstacles: [],
+            spawnTimer: 0,
+            spawnInterval: 120,
+            tick: 0
+        };
+
+        const cg = this.copterGame;
+        
+        // Initialize cavern blocks
+        const colsCount = Math.floor(this.width / cg.cavernWidth) + 2;
+        let currentTop = 40;
+        let currentBottom = 260;
+
+        for (let i = 0; i < colsCount; i++) {
+            cg.cavern.push({
+                x: i * cg.cavernWidth,
+                top: currentTop,
+                bottom: currentBottom
+            });
+        }
+    }
+
+    updateCopter() {
+        if (this.state === 'gameover') {
+            if (this.isJustPressed('start') || this.isJustPressed('a')) {
+                this.start('copter');
+            }
+            return;
+        }
+        if (this.state === 'paused') return;
+
+        const cg = this.copterGame;
+        const b = cg.copter;
+
+        // Thrust input (A or Up)
+        if (this.inputs.a || this.inputs.up) {
+            b.vy = b.lift;
+            this.audio.playBeep(250, 0.04, 'triangle');
+        }
+
+        // Apply physics
+        b.vy += b.gravity;
+        b.y += b.vy;
+
+        // Cavern scroll (Shift left)
+        cg.cavern.forEach(col => {
+            col.x -= cg.cavernSpeed;
+        });
+
+        // Recycle columns
+        if (cg.cavern[0].x + cg.cavernWidth < 0) {
+            cg.cavern.shift();
+            
+            // Get last column stats
+            const lastCol = cg.cavern[cg.cavern.length - 1];
+            
+            // Random walk cavern height
+            let newTop = lastCol.top + Math.floor((Math.random() - 0.5) * 8);
+            let newBottom = lastCol.bottom + Math.floor((Math.random() - 0.5) * 8);
+            
+            // Limit boundaries
+            if (newTop < 20) newTop = 20;
+            if (newTop > 100) newTop = 100;
+            if (newBottom > 280) newBottom = 280;
+            if (newBottom < 200) newBottom = 200;
+            
+            // Enforce minimum gap
+            const gap = newBottom - newTop;
+            if (gap < 120) {
+                newBottom = newTop + 120;
+            }
+
+            cg.cavern.push({
+                x: lastCol.x + cg.cavernWidth,
+                top: newTop,
+                bottom: newBottom
+            });
+        }
+
+        // Copter vs Cavern Collision Check
+        const colIdx = Math.floor(b.x / cg.cavernWidth);
+        if (colIdx >= 0 && colIdx < cg.cavern.length) {
+            const col = cg.cavern[colIdx];
+            if (b.y - b.radius < col.top || b.y + b.radius > col.bottom) {
+                this.audio.playExplode();
+                this.triggerGameOver();
+                return;
+            }
+        }
+
+        // Spawn obstacles
+        cg.spawnTimer++;
+        if (cg.spawnTimer >= cg.spawnInterval) {
+            cg.spawnTimer = 0;
+            
+            // Spawn inside the cavern gap
+            const lastCol = cg.cavern[cg.cavern.length - 1];
+            const gapCenter = (lastCol.top + lastCol.bottom) / 2;
+            
+            cg.obstacles.push({
+                x: this.width,
+                y: gapCenter - 15 + (Math.random() - 0.5) * 20,
+                w: 15,
+                h: 30,
+                passed: false
+            });
+        }
+
+        // Move obstacles and check collisions
+        cg.obstacles.forEach((obs, index) => {
+            obs.x -= cg.cavernSpeed;
+
+            if (obs.x + obs.w < 0) {
+                cg.obstacles.splice(index, 1);
+                return;
+            }
+
+            // Copter vs Obstacle Collision Check
+            if (b.x + b.radius > obs.x && b.x - b.radius < obs.x + obs.w &&
+                b.y + b.radius > obs.y && b.y - b.radius < obs.y + obs.h) {
+                this.audio.playExplode();
+                this.triggerGameOver();
+                return;
+            }
+
+            // Score point
+            if (!obs.passed && obs.x + obs.w / 2 < b.x) {
+                obs.passed = true;
+                this.score += 10;
+                this.onScoreChange(this.score);
+                this.audio.playCoin();
+            }
+        });
+    }
+
+    renderCopter() {
+        this.ctx.fillStyle = this.colors.bg;
+        this.ctx.fillRect(0, 0, this.width, this.height);
+
+        const cg = this.copterGame;
+        const b = cg.copter;
+
+        // Draw Cavern Top & Bottom blocks
+        this.ctx.fillStyle = this.colors.accent;
+        this.ctx.beginPath();
+        
+        // Top boundary path
+        this.ctx.moveTo(cg.cavern[0].x, 0);
+        cg.cavern.forEach(col => {
+            this.ctx.lineTo(col.x, col.top);
+        });
+        this.ctx.lineTo(this.width + 10, 0);
+        this.ctx.closePath();
+        this.ctx.fill();
+
+        // Bottom boundary path
+        this.ctx.beginPath();
+        this.ctx.moveTo(cg.cavern[0].x, this.height);
+        cg.cavern.forEach(col => {
+            this.ctx.lineTo(col.x, col.bottom);
+        });
+        this.ctx.lineTo(this.width + 10, this.height);
+        this.ctx.closePath();
+        this.ctx.fill();
+
+        // Draw Obstacles
+        this.ctx.fillStyle = this.colors.enemy;
+        cg.obstacles.forEach(obs => {
+            this.ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+        });
+
+        // Draw Copter (Heli block with rotor line)
+        this.ctx.fillStyle = this.colors.player;
+        this.ctx.fillRect(b.x - b.radius, b.y - b.radius, b.radius * 2, b.radius * 2);
+        
+        // Heli tail
+        this.ctx.fillRect(b.x - b.radius - 6, b.y - 2, 6, 4);
+        this.ctx.fillRect(b.x - b.radius - 8, b.y - 5, 2, 6); // tail wing
+
+        // Rotor blades (animated rotor line)
+        this.ctx.fillStyle = this.colors.bullet;
+        const rotorOffset = (Date.now() / 50) % 2 === 0 ? 8 : 4;
+        this.ctx.fillRect(b.x - rotorOffset, b.y - b.radius - 3, rotorOffset * 2, 2); // blade
+        this.ctx.fillRect(b.x - 1, b.y - b.radius - 2, 2, 2); // blade stand
+
+        // Frame Border
+        this.ctx.strokeStyle = this.colors.accent;
+        this.ctx.lineWidth = 4;
+        this.ctx.strokeRect(0, 0, this.width, this.height);
+    }
+
+    /* =========================================================================
        UNIVERSAL ROUTING & UPDATE LOOPS
        ========================================================================= */
     update() {
@@ -1875,6 +2300,10 @@ class RetroGameEngine {
             this.updateClimber();
         } else if (this.activeGame === 'racer') {
             this.updateRacer();
+        } else if (this.activeGame === 'frog') {
+            this.updateFrog();
+        } else if (this.activeGame === 'copter') {
+            this.updateCopter();
         }
     }
 
@@ -1899,6 +2328,10 @@ class RetroGameEngine {
             this.renderClimber();
         } else if (this.activeGame === 'racer') {
             this.renderRacer();
+        } else if (this.activeGame === 'frog') {
+            this.renderFrog();
+        } else if (this.activeGame === 'copter') {
+            this.renderCopter();
         }
     }
 }

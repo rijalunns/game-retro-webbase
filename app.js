@@ -86,6 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Header controls
     const toggleSoundBtn = document.getElementById("toggle-sound");
     const toggleCrtBtn = document.getElementById("toggle-crt");
+    const toggleFullscreenBtn = document.getElementById("toggle-fullscreen");
     
     // Museum cards info
     const infoTitle = document.getElementById("info-title");
@@ -154,6 +155,54 @@ document.addEventListener("DOMContentLoaded", () => {
             retroAudio.playBeep(520, 0.08, 'sine');
         }
     });
+
+    // --- Fullscreen Toggle Logic ---
+    function enterFullscreen(elem) {
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        } else if (elem.webkitRequestFullscreen) { /* Safari / iOS */
+            elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) { /* IE11 */
+            elem.msRequestFullscreen();
+        }
+    }
+
+    function exitFullscreen() {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) { /* Safari / iOS */
+            document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) { /* IE11 */
+            document.msExitFullscreen();
+        }
+    }
+
+    function getFullscreenElement() {
+        return document.fullscreenElement || 
+               document.webkitFullscreenElement || 
+               document.mozFullScreenElement || 
+               document.msFullscreenElement;
+    }
+
+    toggleFullscreenBtn.addEventListener("click", () => {
+        retroAudio.playBeep(550, 0.06, 'sine');
+        if (!getFullscreenElement()) {
+            enterFullscreen(playZone);
+        } else {
+            exitFullscreen();
+        }
+    });
+
+    const onFullscreenChange = () => {
+        const isFullscreen = getFullscreenElement() !== null && getFullscreenElement() !== undefined;
+        toggleFullscreenBtn.classList.toggle("active", isFullscreen);
+        toggleFullscreenBtn.querySelector("span").textContent = isFullscreen ? "EXIT FULLSCREEN" : "FULLSCREEN";
+    };
+
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+    document.addEventListener("mozfullscreenchange", onFullscreenChange);
+    document.addEventListener("MSFullscreenChange", onFullscreenChange);
 
     // --- Console Switching Logic ---
     function switchConsoleTheme(consoleKey) {
